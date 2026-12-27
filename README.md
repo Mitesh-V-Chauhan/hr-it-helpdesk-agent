@@ -48,7 +48,7 @@ flowchart TD
 
 <!-- results -->
 Model `qwen3.5-2b-q4_0`, temperature 0, 27 December 2026. One run per question.
-Passed: required 10/10, extra 14/16, held out 12/16. Median 1.6 s per question, slowest 4.4 s.
+Passed: required 10/10, extra 14/16, held out 12/16. Median 1.7 s per question, slowest 4.4 s.
 
 | # | Asked by | Question | Answer | Outcome | Pass |
 |---|---|---|---|---|---|
@@ -144,6 +144,8 @@ The tests use the real MCP server, Postgres, search index and speech models, wit
 
 **The answer is checked before anyone sees it.** It must cite a source that exists, and every number in it must appear in the cited sources. It gets one retry, then the agent says it couldn't find the answer.
 
+**Small model, strict code.** The first run with a real model passed 18 of 26 questions. It copied raw JSON into answers, skipped lookups, and cited the wrong source for correct facts. Readable records, a required tool call and error messages that name the right source fixed most of that. The remaining misses are in the results.
+
 **Hybrid search, with a caveat.** Embeddings alone rank paraphrased questions better. Adding BM25 ranks exact terms like "Corp-Guest" better. Both put the right section among the four the model reads equally often, so I kept both and measured each.
 
 **Spoken employee IDs.** People say "E one oh two". A small step turns that into `E102` before the agent sees it.
@@ -156,4 +158,6 @@ The tests use the real MCP server, Postgres, search index and speech models, wit
 - Names and postal addresses are not redacted.
 - Conversations live in memory and are lost on restart.
 - The policies are short and few. Search settings would need measuring again on real documents.
-- Speech is English only, and replies play after the whole answer is ready.
+- The answer can leave out an exception. X12 in the results drops "unless the department head approves".
+- Speech is English only. A spoken exchange took about 1.5 to 6.5 seconds on an 8 GB M3 MacBook, because the reply plays only when it is complete.
+- Speech was tested with generated voices in the formats Chrome, Safari and Firefox record, not with a range of real speakers.

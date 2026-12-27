@@ -81,7 +81,7 @@ def test_weak_evidence_abstains_without_asking_the_model(index, scripted):
 
 def test_an_offered_ticket_can_be_accepted(index, scripted):
     question = "What is the dress code?"
-    llm = scripted(route("policy", question), route("create_ticket"), DRAFT)
+    llm = scripted(route("policy", question), DRAFT)
     _, reply = talk(HelpdeskAgent(index, llm), question, "yes please")
     assert reply.outcome == "confirm"
     assert question in str(llm.prompts[-1])
