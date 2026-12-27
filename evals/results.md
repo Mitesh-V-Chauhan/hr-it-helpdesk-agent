@@ -1,7 +1,7 @@
 # Evaluation results
 
 Model `qwen3.5-2b-q4_0`, temperature 0, 27 December 2026. One run per question.
-Passed: required 10/10, extra 14/16, held out 12/16. Median 2.2 s per question, slowest 8.3 s.
+Passed: required 10/10, extra 14/16, held out 12/16. Median 1.6 s per question, slowest 4.6 s.
 
 ## Required questions
 
