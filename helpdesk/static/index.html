@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk</title>
+<style>
+  :root {
+    --page: #fff; --ink: #1a1a1a; --quiet: #666; --rule: #d9d9d9; --link: #0a4b8c; --mark: #fff3bf;
+    --rec: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #161616; --ink: #e6e6e6; --quiet: #a0a0a0; --rule: #3a3a3a; --link: #8ab8e8;
+      --mark: #4a3f10; --rec: #ff8f85;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--page);
+    color: var(--ink); font: 16px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  header, main > div, form, #status { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding-top: 16px; padding-bottom: 16px; }
+  h1 { font-size: 16px; margin: 0; }
+  main { flex: 1; overflow-y: auto; border-block: 1px solid var(--rule); }
+  button, select, input { font: inherit; color: inherit; background: none; }
+  button { border: 0; padding: 0; cursor: pointer; color: var(--link); text-align: left; }
+  button:hover { text-decoration: underline; }
+  button:disabled { color: var(--quiet); cursor: default; text-decoration: none; }
+  select { border: 0; padding: 6px 0; max-width: 60vw; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+  #start { padding-top: 40px; padding-bottom: 40px; }
+  #start p { margin: 0 0 12px; max-width: 34em; }
+  #start li { margin: 6px 0; }
+  #start ul { list-style: none; margin: 0; padding: 0; }
+
+  /* One exchange: answer on the left, the text it rests on at the right. */
+  article { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 48px;
+    padding: 28px 0; border-top: 1px solid var(--rule); }
+  article:first-child { border-top: 0; }
+  h2 { grid-column: 1 / -1; font-size: 16px; font-weight: 400; color: var(--quiet); margin: 0 0 8px;
+    overflow-wrap: anywhere; }
+  .answer { font-size: 19px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+  .note { margin: 0 0 4px; font-weight: 600; font-size: 14px; }
+  .cite { font-size: 13px; vertical-align: super; line-height: 1; padding: 0 2px; }
+  .choices { display: flex; gap: 24px; margin-top: 14px; }
+  .choices button { min-height: 44px; font-weight: 600; }
+  aside { font-size: 14px; line-height: 1.5; }
+  aside div { padding: 2px 6px; margin: 0 -6px 14px; }
+  aside div.on { background: var(--mark); }
+  aside b { display: block; font-weight: 600; }
+  aside span { overflow-wrap: anywhere; }
+  details { margin-top: 14px; font-size: 14px; color: var(--quiet); }
+  summary { cursor: pointer; }
+  table { border-collapse: collapse; margin-top: 6px; }
+  td { padding: 2px 16px 2px 0; vertical-align: top; overflow-wrap: anywhere; }
+  td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  form { display: flex; align-items: center; gap: 24px; padding-top: 10px; }
+  #text { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--quiet); padding: 10px 0;
+    border-radius: 0; }
+  #text:focus { outline: 0; border-color: var(--link); box-shadow: 0 1px 0 var(--link); }
+  form button { min-height: 44px; }
+  #mic.on { color: var(--rec); font-weight: 600; }
+  #status { min-height: 32px; font-size: 14px; color: var(--quiet); padding-bottom: 10px; }
+  @media (max-width: 720px) {
+    article { grid-template-columns: minmax(0, 1fr); }
+    aside { margin-top: 18px; }
+    header, main > div, form, #status { padding-left: 16px; padding-right: 16px; }
+    form { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Helpdesk</h1>
+  <select id="who" aria-label="Signed in as">
+    <option value="E102">Priya Sharma, E102</option>
+    <option value="E103">Rahul Verma, E103</option>
+    <option value="E101">Arjun Nair, E101 (manages Priya and Rahul)</option>
+    <option value="E104">Sana Khan, E104</option>
+    <option value="E100">Meera Iyer, E100 (HR)</option>
+  </select>
+</header>
+<main>
+  <div id="start">
+    <p>Ask about HR and IT policies, your leave, your equipment or your tickets. Each answer shows the text it comes from.</p>
+    <ul id="examples">
+      <li><button>How many annual leave days can I carry forward?</button></li>
+      <li><button>How many leave days does E102 have left?</button></li>
+      <li><button>My VPN keeps dropping. Please create a ticket.</button></li>
+    </ul>
+  </div>
+  <div id="log" aria-live="polite"></div>
+</main>
+<form id="form">
+  <input id="text" aria-label="Your question" placeholder="Your question" autocomplete="off">
+  <button id="mic" type="button">Speak</button>
+  <button id="send">Ask</button>
+</form>
+<div id="status" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const notes = { blocked: "Request blocked", denied: "No access", no_answer: "Not in the policies",
+  out_of_scope: "Outside HR and IT", confirm: "Please confirm", error: "Temporary problem" };
+let token = "", conversation = "", recorder = null, player = null;
+
+// Text is always set with textContent, because replies and transcripts are untrusted.
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function busy(text) { $("status").textContent = text; for (const id of ["send", "mic"]) $(id).disabled = !!text; }
+
+function entry(question) {
+  $("start").hidden = true;
+  const box = el("article");
+  box.append(el("h2", question));
+  $("log").append(box);
+  box.scrollIntoView({ block: "start" });
+  return box;
+}
+
+function fill(box, reply) {
+  const main = el("div"), side = el("aside"), rows = {};
+  for (const s of reply.sources) {
+    const row = rows[s.number] = el("div");
+    row.append(el("b", `${s.number}. ${s.label}`), el("span", readable(s.text)));
+    side.append(row);
+  }
+  if (notes[reply.outcome]) main.append(el("p", notes[reply.outcome], "note"));
+  const answer = el("p", undefined, "answer");
+  for (const part of reply.text.split(/(\[\d+\])/)) {
+    const number = part.match(/^\[(\d+)\]$/)?.[1];
+    if (!rows[number]) { answer.append(part); continue; }
+    const cite = el("button", number, "cite");
+    cite.setAttribute("aria-label", "Show source " + number);
+    cite.onclick = () => {
+      Object.values(rows).forEach(r => r.classList.remove("on"));
+      rows[number].classList.add("on"); rows[number].scrollIntoView({ block: "nearest" });
+    };
+    answer.append(cite);
+  }
+  main.append(answer);
+  if (reply.outcome === "confirm") {
+    const row = el("div", undefined, "choices");
+    for (const word of ["Yes, create it", "No"]) {
+      const button = el("button", word);
+      button.onclick = () => { row.remove(); ask(word); };
+      row.append(button);
+    }
+    main.append(row);
+  }
+  const steps = el("details"), table = el("table");
+  for (const t of reply.trace) {
+    const row = el("tr");
+    row.append(el("td", t.step.replaceAll("_", " ")), el("td", t.detail), el("td", t.ms + " ms"));
+    table.append(row);
+  }
+  steps.append(el("summary", "Steps taken"), table);
+  main.append(steps);
+  box.append(main, side);
+  box.scrollIntoView({ block: "start" });
+}
+function readable(text) {
+  try {
+    const flat = (value, key = "") => Array.isArray(value) ? value.map(v => flat(v)).join("; ")
+      : value && typeof value === "object" ? Object.entries(value).map(([k, v]) => flat(v, k)).join(", ")
+      : `${key.replaceAll("_", " ")} ${value ?? "none"}`;
+    return flat(JSON.parse(text));
+  } catch { return text; }
+}
+
+async function call(path, options) {
+  const response = await fetch(path, { ...options, headers: { ...options.headers, Authorization: "Bearer " + token } });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
+  return body;
+}
+async function signIn() {
+  player?.pause();
+  $("log").replaceChildren(); $("start").hidden = false;
+  conversation = crypto.randomUUID();
+  token = (await call("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ employee_id: $("who").value }) })).token;
+}
+async function run(label, work) {
+  busy(label);
+  let note = "";
+  try { await work(); } catch (error) { note = error.message; }
+  busy(note); $("send").disabled = $("mic").disabled = false;
+}
+function ask(text) {
+  player?.pause();
+  const box = entry(text);
+  return run("Looking it up", async () => fill(box, await call("/api/chat", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation, message: text }) })));
+}
+
+async function record() {
+  if (recorder) return recorder.stop();
+  player?.pause();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { $("status").textContent = "The browser has no microphone access. Allow it in the address bar."; return; }
+  const parts = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => parts.push(e.data);
+  recorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const type = recorder.mimeType; recorder = null;
+    $("mic").classList.remove("on"); $("mic").textContent = "Speak";
+    const form = new FormData();
+    form.append("audio", new Blob(parts, { type }), "speech"); form.append("conversation", conversation);
+    run("Transcribing and looking it up", async () => {
+      const reply = await call("/api/voice", { method: "POST", body: form });
+      fill(entry(reply.transcript || "Nothing was heard"), reply);
+      player = new Audio("data:audio/wav;base64," + reply.audio); await player.play();
+    });
+  };
+  recorder.start();
+  $("mic").classList.add("on"); $("mic").textContent = "Stop";
+  $("status").textContent = "Recording";
+}
+
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (text) { $("text").value = ""; ask(text); }
+};
+$("mic").onclick = record;
+$("examples").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
+$("who").onchange = () => run("Signing in", signIn);
+run("Signing in", signIn);
+</script>
+</body>
+</html>
