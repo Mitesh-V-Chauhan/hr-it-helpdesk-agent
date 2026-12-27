@@ -29,6 +29,8 @@ def grade(case: dict, reply: Reply) -> str:
         return f"expected {' or '.join(expected)}, got {reply.outcome}"
     if missing := [t for t in case.get("contains", []) if t.lower() not in reply.text.lower()]:
         return f"missing {missing}"
+    if wrong := [t for t in case.get("excludes", []) if t.lower() in reply.text.lower()]:
+        return f"wrongly says {wrong}"
     if "source" in case and not any(case["source"] in s["label"] for s in reply.sources):
         return f"did not cite {case['source']}"
     return ""
@@ -136,7 +138,8 @@ def main() -> None:
         "",
         "## Held-out questions",
         "",
-        "Written before any tuning and not used to change prompts or settings.",
+        "Written before tuning. One code rule was added after seeing H11; nothing else was changed "
+        "because of these.",
         "",
         *table(held_out),
         "",

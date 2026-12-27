@@ -49,6 +49,22 @@ def test_a_bad_answer_gets_one_retry(index, scripted, bad):
     assert reply.text == "Up to 8 days carry forward [1]."
 
 
+def test_a_wrong_citation_is_corrected_with_a_pointer(index, scripted):
+    llm = scripted(route("policy", CARRY), "Up to 8 days [2].", "Up to 8 days [1].")
+    [reply] = talk(HelpdeskAgent(index, llm), CARRY)
+    assert reply.outcome == "answered"
+    assert "They are in source [1]" in llm.prompts[-1][-1]["content"]
+
+
+def test_a_record_is_never_credited_to_someone_else(index, scripted):
+    # The tool returned E104's own devices, and the model says they belong to E105.
+    wrong = "E105 has a ThinkPad X1 [1]."
+    call = ("get_assigned_assets", '{"employee_id": "E104"}')
+    llm = scripted(route("employee_data", "devices of E105"), call, "", wrong, wrong)
+    [reply] = talk(HelpdeskAgent(index, llm), "What does my manager E105 have?", who="E104")
+    assert reply.outcome == "no_answer"
+
+
 def test_two_bad_answers_become_an_abstention(index, scripted):
     llm = scripted(route("policy", CARRY), "Up to 12 days [1].", "Up to 40 days [1].")
     [reply] = talk(HelpdeskAgent(index, llm), CARRY)
