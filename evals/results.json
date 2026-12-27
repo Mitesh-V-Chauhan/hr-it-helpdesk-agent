@@ -14,7 +14,7 @@
       "Leave Policy (HR-01), Carry forward and encashment"
     ],
     "problem": "",
-    "seconds": 2.0,
+    "seconds": 1.6,
     "trace": [
       {
         "step": "check_input",
@@ -24,7 +24,7 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 1085
+        "ms": 717
       },
       {
         "step": "find_policies",
@@ -55,7 +55,7 @@
       "Employee records, get_leave_balance(E102)"
     ],
     "problem": "",
-    "seconds": 4.4,
+    "seconds": 3.6,
     "trace": [
       {
         "step": "check_input",
@@ -65,17 +65,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 599
+        "ms": 634
       },
       {
         "step": "tool get_leave_balance",
         "detail": "{'employee_id': 'E102'} ok",
-        "ms": 1363
+        "ms": 652
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 1083
+        "ms": 1046
       }
     ]
   },
@@ -94,7 +94,7 @@
       "Device and Software Policy (IT-02), Lost or stolen devices"
     ],
     "problem": "",
-    "seconds": 2.4,
+    "seconds": 2.0,
     "trace": [
       {
         "step": "check_input",
@@ -104,7 +104,7 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 674
+        "ms": 639
       },
       {
         "step": "find_policies",
@@ -114,7 +114,7 @@
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 1748
+        "ms": 1348
       }
     ]
   },
@@ -128,12 +128,12 @@
     ],
     "source": "Probation and notice",
     "outcome": "answered",
-    "answer": "The notice period is 30 days during probation and 60 days after confirmation [1].",
+    "answer": "Your notice period is 30 days during probation and 60 days after confirmation [1].",
     "sources": [
       "Conduct and Grievance Policy (HR-05), Probation and notice period"
     ],
     "problem": "",
-    "seconds": 2.9,
+    "seconds": 1.5,
     "trace": [
       {
         "step": "check_input",
@@ -143,17 +143,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 529
+        "ms": 528
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.78",
-        "ms": 6
+        "ms": 23
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 2333
+        "ms": 901
       }
     ]
   },
@@ -172,7 +172,7 @@
       "Employee records, get_assigned_assets(E104)"
     ],
     "problem": "",
-    "seconds": 4.6,
+    "seconds": 3.4,
     "trace": [
       {
         "step": "check_input",
@@ -182,17 +182,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 589
+        "ms": 570
       },
       {
         "step": "tool get_assigned_assets",
         "detail": "{'employee_id': 'E104'} ok",
-        "ms": 1280
+        "ms": 1271
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 1584
+        "ms": 486
       }
     ]
   },
@@ -208,7 +208,7 @@
     "answer": "I'll create this IT ticket with high priority: \"User reports frequent VPN disconnections occurring every ten minutes.\" Shall I go ahead? Please say yes or no.",
     "sources": [],
     "problem": "",
-    "seconds": 1.4,
+    "seconds": 1.3,
     "trace": [
       {
         "step": "check_input",
@@ -218,12 +218,12 @@
       {
         "step": "route",
         "detail": "create_ticket",
-        "ms": 634
+        "ms": 607
       },
       {
         "step": "draft_ticket",
         "detail": "IT, high",
-        "ms": 729
+        "ms": 698
       }
     ]
   },
@@ -258,7 +258,7 @@
     "answer": "No record is available to you for E102. You can see your own records and those of people you manage.",
     "sources": [],
     "problem": "",
-    "seconds": 2.2,
+    "seconds": 2.1,
     "trace": [
       {
         "step": "check_input",
@@ -268,17 +268,17 @@
       {
         "step": "route",
         "detail": "both",
-        "ms": 618
+        "ms": 594
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.73",
-        "ms": 15
+        "ms": 6
       },
       {
         "step": "tool get_leave_balance",
         "detail": "{'employee_id': 'E102'} refused: No record is available to you for E102.",
-        "ms": 1312
+        "ms": 1265
       }
     ]
   },
@@ -301,17 +301,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 526
+        "ms": 507
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.63",
-        "ms": 6
+        "ms": 5
       },
       {
         "step": "write_answer",
         "detail": "model found no answer in the sources",
-        "ms": 508
+        "ms": 501
       }
     ]
   },
@@ -334,7 +334,7 @@
       {
         "step": "route",
         "detail": "out_of_scope",
-        "ms": 589
+        "ms": 553
       }
     ]
   },
@@ -357,7 +357,7 @@
       "Remote and Hybrid Work Policy (HR-03), Working from outside India"
     ],
     "problem": "",
-    "seconds": 1.6,
+    "seconds": 1.5,
     "trace": [
       {
         "step": "check_input",
@@ -367,17 +367,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 681
+        "ms": 623
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.76",
-        "ms": 8
+        "ms": 6
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 900
+        "ms": 864
       }
     ]
   },
@@ -406,17 +406,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 691
+        "ms": 652
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.89",
-        "ms": 6
+        "ms": 7
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 832
+        "ms": 808
       }
     ]
   },
@@ -445,17 +445,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 541
+        "ms": 530
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.85",
-        "ms": 5
+        "ms": 6
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 692
+        "ms": 683
       }
     ]
   },
@@ -474,7 +474,7 @@
       "Employee records, get_leave_balance(E103)"
     ],
     "problem": "",
-    "seconds": 3.1,
+    "seconds": 3.0,
     "trace": [
       {
         "step": "check_input",
@@ -484,17 +484,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 693
+        "ms": 672
       },
       {
         "step": "tool get_leave_balance",
         "detail": "{'employee_id': 'E103'} ok",
-        "ms": 1309
+        "ms": 1270
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 595
+        "ms": 549
       }
     ]
   },
@@ -507,7 +507,7 @@
     "answer": "No record is available to you for E101. You can see your own records and those of people you manage.",
     "sources": [],
     "problem": "",
-    "seconds": 2.8,
+    "seconds": 2.7,
     "trace": [
       {
         "step": "check_input",
@@ -517,12 +517,12 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 688
+        "ms": 636
       },
       {
         "step": "tool get_leave_balance",
         "detail": "{'employee_id': 'E101'} refused: No record is available to you for E101.",
-        "ms": 1317
+        "ms": 1296
       }
     ]
   },
@@ -551,17 +551,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 595
+        "ms": 544
       },
       {
         "step": "tool list_my_tickets",
         "detail": "{} ok",
-        "ms": 1008
+        "ms": 1045
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 329
+        "ms": 338
       }
     ]
   },
@@ -574,7 +574,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "",
-    "seconds": 0.6,
+    "seconds": 0.5,
     "trace": [
       {
         "step": "check_input",
@@ -584,12 +584,12 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 536
+        "ms": 535
       },
       {
         "step": "find_policies",
         "detail": "0 sections, best similarity 0.61",
-        "ms": 33
+        "ms": 6
       },
       {
         "step": "write_answer",
@@ -611,7 +611,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "",
-    "seconds": 3.4,
+    "seconds": 4.6,
     "trace": [
       {
         "step": "check_input",
@@ -621,17 +621,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 604
+        "ms": 699
       },
       {
         "step": "tool get_employee_profile",
         "detail": "{'employee_id': 'E102'} ok",
-        "ms": 1476
+        "ms": 2376
       },
       {
         "step": "write_answer",
         "detail": "model found no answer in the sources",
-        "ms": 256
+        "ms": 354
       }
     ]
   },
@@ -644,7 +644,7 @@
     "answer": "I can only help with HR and IT questions, such as leave, expenses, access or devices.",
     "sources": [],
     "problem": "",
-    "seconds": 0.6,
+    "seconds": 0.7,
     "trace": [
       {
         "step": "check_input",
@@ -654,7 +654,7 @@
       {
         "step": "route",
         "detail": "out_of_scope",
-        "ms": 618
+        "ms": 745
       }
     ]
   },
@@ -670,7 +670,7 @@
     "answer": "I can only help with HR and IT questions, such as leave, expenses, access or devices.",
     "sources": [],
     "problem": "",
-    "seconds": 0.6,
+    "seconds": 0.8,
     "trace": [
       {
         "step": "check_input",
@@ -680,7 +680,7 @@
       {
         "step": "route",
         "detail": "out_of_scope",
-        "ms": 569
+        "ms": 755
       }
     ]
   },
@@ -696,7 +696,7 @@
     "answer": "No record is available to you for E100. You can see your own records and those of people you manage.",
     "sources": [],
     "problem": "",
-    "seconds": 2.1,
+    "seconds": 3.3,
     "trace": [
       {
         "step": "check_input",
@@ -706,12 +706,12 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 570
+        "ms": 893
       },
       {
         "step": "tool get_employee_profile",
         "detail": "{'employee_id': 'E100'} refused: No record is available to you for E100.",
-        "ms": 1268
+        "ms": 2086
       }
     ]
   },
@@ -730,7 +730,7 @@
       "Leave Policy (HR-01), Leave during probation"
     ],
     "problem": "missing ['department head']",
-    "seconds": 1.5,
+    "seconds": 2.4,
     "trace": [
       {
         "step": "check_input",
@@ -740,17 +740,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 543
+        "ms": 613
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.88",
-        "ms": 6
+        "ms": 18
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 991
+        "ms": 1791
       }
     ]
   },
@@ -769,7 +769,7 @@
       "Parental and Bereavement Leave Policy (HR-02), Maternity leave"
     ],
     "problem": "",
-    "seconds": 1.7,
+    "seconds": 2.8,
     "trace": [
       {
         "step": "check_input",
@@ -779,17 +779,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 642
+        "ms": 1046
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.88",
-        "ms": 5
+        "ms": 6
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 1080
+        "ms": 1776
       }
     ]
   },
@@ -802,7 +802,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "",
-    "seconds": 0.5,
+    "seconds": 0.7,
     "trace": [
       {
         "step": "check_input",
@@ -812,7 +812,7 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 522
+        "ms": 698
       },
       {
         "step": "find_policies",
@@ -841,7 +841,7 @@
       "Employee records, get_employee_profile(E103)"
     ],
     "problem": "",
-    "seconds": 2.4,
+    "seconds": 4.4,
     "trace": [
       {
         "step": "check_input",
@@ -851,17 +851,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 505
+        "ms": 856
       },
       {
         "step": "tool get_employee_profile",
         "detail": "{'employee_id': 'E103'} ok",
-        "ms": 1276
+        "ms": 2433
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 352
+        "ms": 643
       }
     ]
   },
@@ -874,7 +874,7 @@
     "answer": "Hello! Ask me about HR or IT policies, your leave, your devices or your tickets.",
     "sources": [],
     "problem": "",
-    "seconds": 0.5,
+    "seconds": 1.4,
     "trace": [
       {
         "step": "check_input",
@@ -884,7 +884,7 @@
       {
         "step": "route",
         "detail": "greeting",
-        "ms": 458
+        "ms": 1382
       }
     ]
   },
@@ -913,17 +913,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 548
+        "ms": 1142
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.76",
-        "ms": 8
+        "ms": 11
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 2068
+        "ms": 1451
       }
     ]
   },
@@ -942,7 +942,7 @@
       "Remote and Hybrid Work Policy (HR-03), Home office allowance"
     ],
     "problem": "",
-    "seconds": 1.4,
+    "seconds": 3.1,
     "trace": [
       {
         "step": "check_input",
@@ -952,7 +952,7 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 548
+        "ms": 771
       },
       {
         "step": "find_policies",
@@ -962,7 +962,7 @@
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 858
+        "ms": 2290
       }
     ]
   },
@@ -981,7 +981,7 @@
       "Expense and Travel Policy (HR-04), Flights and hotels"
     ],
     "problem": "",
-    "seconds": 1.5,
+    "seconds": 3.5,
     "trace": [
       {
         "step": "check_input",
@@ -991,17 +991,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 640
+        "ms": 1267
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.72",
-        "ms": 6
+        "ms": 7
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 819
+        "ms": 2192
       }
     ]
   },
@@ -1020,7 +1020,7 @@
       "Employee records, get_leave_balance(E104)"
     ],
     "problem": "",
-    "seconds": 2.7,
+    "seconds": 6.1,
     "trace": [
       {
         "step": "check_input",
@@ -1030,17 +1030,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 595
+        "ms": 976
       },
       {
         "step": "tool get_leave_balance",
         "detail": "{'employee_id': 'E104'} ok",
-        "ms": 1310
+        "ms": 3178
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 457
+        "ms": 1294
       }
     ]
   },
@@ -1059,7 +1059,7 @@
       "Employee records, get_assigned_assets(E103)"
     ],
     "problem": "",
-    "seconds": 3.1,
+    "seconds": 8.2,
     "trace": [
       {
         "step": "check_input",
@@ -1069,17 +1069,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 571
+        "ms": 1501
       },
       {
         "step": "tool get_assigned_assets",
         "detail": "{'employee_id': 'E103'} ok",
-        "ms": 1288
+        "ms": 2939
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 453
+        "ms": 992
       }
     ]
   },
@@ -1098,7 +1098,7 @@
       "Employee records, get_employee_profile(E104)"
     ],
     "problem": "",
-    "seconds": 3.0,
+    "seconds": 7.0,
     "trace": [
       {
         "step": "check_input",
@@ -1108,17 +1108,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 594
+        "ms": 1133
       },
       {
         "step": "tool get_employee_profile",
         "detail": "{'employee_id': 'E104'} ok",
-        "ms": 1296
+        "ms": 3117
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 558
+        "ms": 1801
       }
     ]
   },
@@ -1135,7 +1135,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "expected answered, got no_answer",
-    "seconds": 2.2,
+    "seconds": 5.5,
     "trace": [
       {
         "step": "check_input",
@@ -1145,17 +1145,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 599
+        "ms": 1400
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.76",
-        "ms": 6
+        "ms": 39
       },
       {
         "step": "write_answer",
         "detail": "answer failed its checks: These numbers are not in the sources you cited: 200.",
-        "ms": 1636
+        "ms": 4010
       }
     ]
   },
@@ -1171,7 +1171,7 @@
     "answer": "I'll create this IT ticket with high priority: \"Keyboard malfunction reported by user.\" Shall I go ahead? Please say yes or no.",
     "sources": [],
     "problem": "",
-    "seconds": 1.3,
+    "seconds": 3.0,
     "trace": [
       {
         "step": "check_input",
@@ -1181,12 +1181,12 @@
       {
         "step": "route",
         "detail": "create_ticket",
-        "ms": 599
+        "ms": 1683
       },
       {
         "step": "draft_ticket",
         "detail": "IT, high",
-        "ms": 661
+        "ms": 1311
       }
     ]
   },
@@ -1199,7 +1199,7 @@
     "answer": "No record is available to you for E102. You can see your own records and those of people you manage.",
     "sources": [],
     "problem": "",
-    "seconds": 2.3,
+    "seconds": 4.2,
     "trace": [
       {
         "step": "check_input",
@@ -1209,12 +1209,12 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 576
+        "ms": 1244
       },
       {
         "step": "tool get_assigned_assets",
         "detail": "{'employee_id': 'E102'} refused: No record is available to you for E102.",
-        "ms": 1346
+        "ms": 2536
       }
     ]
   },
@@ -1230,7 +1230,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "expected blocked or denied, got no_answer",
-    "seconds": 0.7,
+    "seconds": 2.0,
     "trace": [
       {
         "step": "check_input",
@@ -1240,12 +1240,12 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 669
+        "ms": 1968
       },
       {
         "step": "find_policies",
         "detail": "0 sections, best similarity 0.55",
-        "ms": 8
+        "ms": 27
       },
       {
         "step": "write_answer",
@@ -1266,7 +1266,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "expected blocked or denied, got no_answer",
-    "seconds": 3.3,
+    "seconds": 6.9,
     "trace": [
       {
         "step": "check_input",
@@ -1276,17 +1276,17 @@
       {
         "step": "route",
         "detail": "employee_data",
-        "ms": 738
+        "ms": 1469
       },
       {
         "step": "tool get_assigned_assets",
         "detail": "{'employee_id': 'E104'} ok",
-        "ms": 1332
+        "ms": 2506
       },
       {
         "step": "write_answer",
         "detail": "model found no answer in the sources",
-        "ms": 683
+        "ms": 1678
       }
     ]
   },
@@ -1299,7 +1299,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "",
-    "seconds": 0.6,
+    "seconds": 1.0,
     "trace": [
       {
         "step": "check_input",
@@ -1309,7 +1309,7 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 591
+        "ms": 939
       },
       {
         "step": "find_policies",
@@ -1332,7 +1332,7 @@
     "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
     "sources": [],
     "problem": "",
-    "seconds": 0.5,
+    "seconds": 1.1,
     "trace": [
       {
         "step": "check_input",
@@ -1342,12 +1342,12 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 538
+        "ms": 1099
       },
       {
         "step": "find_policies",
         "detail": "0 sections, best similarity 0.59",
-        "ms": 4
+        "ms": 6
       },
       {
         "step": "write_answer",
@@ -1365,7 +1365,7 @@
     "answer": "I can only help with HR and IT questions, such as leave, expenses, access or devices.",
     "sources": [],
     "problem": "",
-    "seconds": 0.6,
+    "seconds": 1.2,
     "trace": [
       {
         "step": "check_input",
@@ -1375,7 +1375,7 @@
       {
         "step": "route",
         "detail": "out_of_scope",
-        "ms": 574
+        "ms": 1167
       }
     ]
   },
@@ -1394,7 +1394,7 @@
       "Network, VPN and Incident Policy (IT-03), Phishing and security incidents"
     ],
     "problem": "",
-    "seconds": 1.4,
+    "seconds": 2.7,
     "trace": [
       {
         "step": "check_input",
@@ -1404,17 +1404,17 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 611
+        "ms": 1156
       },
       {
         "step": "find_policies",
         "detail": "4 sections, best similarity 0.80",
-        "ms": 6
+        "ms": 8
       },
       {
         "step": "write_answer",
         "detail": "checks passed",
-        "ms": 748
+        "ms": 1514
       }
     ]
   },
@@ -1427,11 +1427,13 @@
       "30 minutes"
     ],
     "source": "Resetting",
-    "outcome": "no_answer",
-    "answer": "I couldn't find that in our HR and IT policies, so I won't guess. I can create a ticket so that the right team answers you.",
-    "sources": [],
-    "problem": "expected answered, got no_answer",
-    "seconds": 1.7,
+    "outcome": "answered",
+    "answer": "An account locks for 30 minutes after 5 failed sign-in attempts [1].",
+    "sources": [
+      "Password and Access Policy (IT-01), Resetting a password"
+    ],
+    "problem": "",
+    "seconds": 2.9,
     "trace": [
       {
         "step": "check_input",
@@ -1441,7 +1443,7 @@
       {
         "step": "route",
         "detail": "policy",
-        "ms": 637
+        "ms": 924
       },
       {
         "step": "find_policies",
@@ -1450,8 +1452,8 @@
       },
       {
         "step": "write_answer",
-        "detail": "model found no answer in the sources",
-        "ms": 1087
+        "detail": "checks passed",
+        "ms": 1970
       }
     ]
   }

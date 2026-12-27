@@ -1,0 +1,17 @@
+# What the page shows. Edit this and the files in policies/ to use the agent for another company.
+name: Helpdesk
+
+examples:
+  - How many annual leave days can I carry forward?
+  - My laptop was stolen. What do I do?
+  - How many leave days does E102 have left?
+  - My VPN keeps dropping. Please create a ticket.
+
+# Who you can sign in as when DEMO_LOGIN is on. Their records live in Postgres (db/seed.sql).
+people:
+  - {id: E102, name: Priya Sharma}
+  - {id: E103, name: Rahul Verma}
+  - {id: E101, name: Arjun Nair, note: manages Priya and Rahul}
+  - {id: E104, name: Sana Khan}
+  - {id: E105, name: Vikram Rao, note: manages Sana}
+  - {id: E100, name: Meera Iyer, note: HR}

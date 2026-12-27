@@ -63,6 +63,36 @@ def test_steps_are_sent_before_the_answer(client, scripted, index):
     assert last["reply"]["outcome"] == "answered"
 
 
+def test_page_shows_what_the_settings_file_says(client, monkeypatch, tmp_path):
+    file = tmp_path / "page.yaml"
+    file.write_text("{name: Acme help, examples: [Hello], people: [{id: E777, name: Asha}]}")
+    monkeypatch.setattr(settings, "page_file", file)
+    page = client.get("/api/page").json()
+    assert (page["name"], page["examples"]) == ("Acme help", ["Hello"])
+    assert page["people"] == [{"id": "E777", "name": "Asha", "note": ""}]
+    monkeypatch.setattr(settings, "demo_login", False)
+    assert client.get("/api/page").json()["people"] == []
+
+
+def test_a_new_policy_file_becomes_a_known_topic(client, index, scripted, tmp_path):
+    question = "Can I bring my dog to the office?"
+    off_topic = {"kind": "out_of_scope", "search_query": question}
+    headers = sign_in(client)
+    app.state.agent = HelpdeskAgent(index, scripted(off_topic))
+    assert ask(client, question, headers)["outcome"] == "out_of_scope"
+    (tmp_path / "pets.md").write_text(
+        "# Pets at Work Policy\nPolicy ID: HR-99\n\n## Visiting days\n"
+        "Employees may bring one dog to the office on Wednesdays."
+    )
+    index.build(tmp_path)
+    try:
+        # The model still says off topic. The new file is what makes the difference.
+        app.state.agent = HelpdeskAgent(index, scripted(off_topic, "One dog on Wednesdays [1]."))
+        assert ask(client, question, headers)["outcome"] == "answered"
+    finally:
+        index.build()
+
+
 def test_demo_login_can_be_turned_off(client, monkeypatch):
     monkeypatch.setattr(settings, "demo_login", False)
     assert client.post("/api/login", json={"employee_id": "E100"}).status_code == 404

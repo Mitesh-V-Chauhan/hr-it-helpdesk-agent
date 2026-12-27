@@ -101,15 +101,9 @@
 </head>
 <body class="empty">
 <header>
-  <h1>Helpdesk</h1>
+  <h1 id="name">Helpdesk</h1>
   <button id="new" hidden>New chat</button>
-  <select id="who" aria-label="Signed in as">
-    <option value="E102">Priya Sharma, E102</option>
-    <option value="E103">Rahul Verma, E103</option>
-    <option value="E101">Arjun Nair, E101 (manages Priya and Rahul)</option>
-    <option value="E104">Sana Khan, E104</option>
-    <option value="E100">Meera Iyer, E100 (HR)</option>
-  </select>
+  <select id="who" aria-label="Signed in as"></select>
 </header>
 <main>
   <div id="start"><h2 id="hello"></h2></div>
@@ -128,12 +122,7 @@
     <button id="send" aria-label="Ask" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   </form>
   <p id="status" role="status"></p>
-  <div id="examples">
-    <button>How many annual leave days can I carry forward?</button>
-    <button>My laptop was stolen. What do I do?</button>
-    <button>How many leave days does E102 have left?</button>
-    <button>My VPN keeps dropping. Please create a ticket.</button>
-  </div>
+  <div id="examples"></div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -375,7 +364,15 @@ document.onkeydown = e => { if (e.key === "Escape" && recorder) finish(false); }
 $("examples").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
 $("new").onclick = () => { if (!working) newChat(); };
 $("who").onchange = signIn;
-signIn();
+async function start() {
+  const page = await call("/api/page", {});
+  document.title = $("name").textContent = page.name;
+  $("examples").append(...page.examples.map(text => el("button", text)));
+  for (const p of page.people) $("who").append(new Option(`${p.name}, ${p.id}${p.note && ` (${p.note})`}`, p.id));
+  if (!page.people.length) throw new Error("Demo sign-in is off, so nobody can sign in on this page.");
+  await signIn();
+}
+start().catch(error => $("status").textContent = error.message);
 </script>
 </body>
 </html>

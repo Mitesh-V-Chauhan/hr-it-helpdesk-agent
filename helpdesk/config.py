@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     qdrant_url: str = ""
     models_dir: Path = ROOT / ".data" / "models"
     policies_dir: Path = ROOT / "policies"
+    page_file: Path = ROOT / "helpdesk.yaml"
 
     # Signs login and MCP tokens.
     auth_secret: str = Field(min_length=32)

@@ -19,6 +19,7 @@ from . import employee_tools
 from .employee_tools import ToolsUnavailable
 from .guardrails import (
     MAX_INPUT_CHARS,
+    content_words,
     looks_like_injection,
     normalize,
     redact_pii,
@@ -29,6 +30,8 @@ from .retrieval import Hit, PolicyIndex
 
 # Cosine similarity below which no policy section is treated as evidence. See evals/.
 MIN_SIMILARITY = 0.62
+# Off-topic questions scored up to 0.63 against the policies, and covered ones from 0.70.
+COVERED_SIMILARITY = 0.67
 MAX_TOOL_ROUNDS = 3
 EMPLOYEE_ID = re.compile(r"\bE\d{3}\b")
 HISTORY_TURNS = 4
@@ -271,6 +274,10 @@ class HelpdeskAgent:
             "trace": [_step("check_input", outcome or "ok")],
         }
 
+    def _covered(self, question: str) -> bool:
+        """Whether a policy matches closely. The files decide what is on topic, not the model."""
+        return any(h.similarity >= COVERED_SIMILARITY for h in self._index.search(question))
+
     async def _route(self, state: State) -> dict:
         started = time.perf_counter()
         history = state.get("history", [])
@@ -287,6 +294,8 @@ class HelpdeskAgent:
             {"role": "user", "content": f"Message to sort:\n{state['question']}"},
         ]
         route = await self._llm.structured(messages, Route)
+        if route.kind == "out_of_scope" and self._covered(state["question"]):
+            route.kind = "policy"
         fixed = {
             "attack": (BLOCKED, "blocked"),
             "out_of_scope": (OUT_OF_SCOPE, "out_of_scope"),
@@ -410,7 +419,7 @@ class HelpdeskAgent:
         problem = ""
         for _ in range(2):
             message = await self._llm.chat(messages, max_tokens=300)
-            answer = (message.content or "").strip()
+            answer = fix_citations((message.content or "").strip(), sources)
             if "NOT_FOUND" in answer:
                 return self._abstain(state, "model found no answer in the sources", started)
             problem = check_answer(answer, sources, state["search_query"])
@@ -506,6 +515,35 @@ def check_answer(answer: str, sources: list[Source], question: str) -> str:
         ]
         return problem + (f" They are in source [{right[0]}]." if right else "")
     return ""
+
+
+def fix_citations(answer: str, sources: list[Source]) -> str:
+    """Correct a citation when another source clearly states the claim and the cited one does not.
+
+    Small models often write the right fact and the wrong number, even when told.
+    """
+
+    def fix(match: re.Match) -> str:
+        claim, marks = match.groups()
+        cited = {int(n) for n in re.findall(r"\d+", marks)}
+        better = better_source(claim, cited, sources)
+        return f"{claim}[{better}]" if better else match[0]
+
+    # Each run of text up to its citations is one claim.
+    return re.sub(r"([^\[\]]+)((?:\[\d+\]\s*)*\[\d+\])", fix, answer)
+
+
+def better_source(claim: str, cited: set[int], sources: list[Source]) -> int | None:
+    """The source that clearly states a claim, when the cited ones clearly do not."""
+    said = {s["number"]: content_words(f"{s['label']} {s['text']}") for s in sources}
+    # A word that every source uses, or none does, cannot tell them apart.
+    words = {w for w in content_words(claim) if 0 < sum(w in s for s in said.values()) < len(said)}
+    if len(words) < 2:
+        return None
+    share = {number: len(words & s) / len(words) for number, s in said.items()}
+    best = max(share, key=share.get)
+    supported = max((share[n] for n in cited if n in share), default=0)
+    return best if share[best] >= 0.8 and supported < 0.5 else None
 
 
 def _readable(record: dict) -> str:

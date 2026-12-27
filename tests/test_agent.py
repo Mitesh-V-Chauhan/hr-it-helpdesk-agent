@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from helpdesk.agent import HelpdeskAgent, _yes_or_no
+from helpdesk.agent import HelpdeskAgent, _yes_or_no, fix_citations
 from helpdesk.employee_tools import ToolsUnavailable, call_tool
 from helpdesk.llm import LLMUnavailable
 
@@ -252,3 +252,31 @@ def test_empty_and_oversized_messages(index, scripted, message):
 )
 def test_yes_or_no(message, expected):
     assert _yes_or_no(message) is expected
+
+
+PETS = [
+    {"number": 1, "label": "Remote Work Policy, Home office", "text": "Buy a desk within 90 days."},
+    {
+        "number": 2,
+        "label": "Pets Policy, Visiting days",
+        "text": "Employees may bring one dog to the office on Wednesdays.",
+    },
+]
+
+
+@pytest.mark.parametrize(
+    "answer, fixed",
+    [
+        ("Bring one dog on Wednesdays [2].", "Bring one dog on Wednesdays [2]."),
+        ("Bring one dog on Wednesdays [1].", "Bring one dog on Wednesdays [2]."),
+        # Each claim is compared with its own citation.
+        (
+            "Buy a desk within 90 days [1]. Bring one dog on Wednesdays [1].",
+            "Buy a desk within 90 days [1]. Bring one dog on Wednesdays [2].",
+        ),
+        # When no source clearly states the claim, the citation is left alone.
+        ("Animals are welcome midweek [1].", "Animals are welcome midweek [1]."),
+    ],
+)
+def test_a_citation_is_corrected_only_when_another_source_states_the_claim(answer, fixed):
+    assert fix_citations(answer, PETS) == fixed

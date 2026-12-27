@@ -7,6 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated
 
+import yaml
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response, StreamingResponse
@@ -31,6 +32,18 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="HR and IT helpdesk agent", lifespan=lifespan)
 
 Conversation = Annotated[str, Field(pattern=r"^[\w-]{8,64}$")]
+
+
+class Person(BaseModel):
+    id: str
+    name: str
+    note: str = ""
+
+
+class Page(BaseModel):
+    name: str
+    examples: list[str]
+    people: list[Person]
 
 
 class Login(BaseModel):
@@ -64,6 +77,13 @@ def page() -> FileResponse:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/api/page")
+def page_settings() -> Page:
+    """What the page shows, read on each load so an edit needs no restart."""
+    page = Page(**yaml.safe_load(settings.page_file.read_text(encoding="utf-8")))
+    return page if settings.demo_login else page.model_copy(update={"people": []})
 
 
 @app.post("/api/login")

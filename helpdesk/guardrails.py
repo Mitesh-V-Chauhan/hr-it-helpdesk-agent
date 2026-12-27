@@ -63,3 +63,14 @@ def unsupported_numbers(answer: str, evidence: str) -> list[str]:
         return {f"{float(n.replace(',', '')):g}" for n in found}
 
     return sorted(numbers(re.sub(r"\[\d+\]", "", answer)) - numbers(evidence))
+
+
+def content_words(text: str) -> set[str]:
+    """Words that carry meaning, cut to six letters so that "approve" and "approval" match."""
+    return {w[:6] for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in COMMON_WORDS}
+
+
+COMMON_WORDS = set(
+    "the and are for not you your can may has have with that this from their they was were will "
+    "but any all who its our into than then when must should".split()
+)
