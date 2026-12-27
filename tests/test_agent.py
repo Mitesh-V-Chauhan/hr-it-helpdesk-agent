@@ -110,6 +110,22 @@ def test_unusable_tool_calls_are_survived(index, scripted, call):
     assert reply.outcome == "no_answer"
 
 
+def test_records_are_given_to_the_model_as_plain_lines(index, scripted):
+    call = ("get_leave_balance", '{"employee_id": "E102"}')
+    llm = scripted(route("employee_data"), call, "", "NOT_FOUND")
+    talk(HelpdeskAgent(index, llm), "How much annual leave do I have?")
+    evidence = llm.prompts[-1][-1]["content"]
+    assert "leave type: annual, entitled days: 24, used days: 11, remaining days: 13" in evidence
+    assert "{" not in evidence
+
+
+def test_policies_are_searched_when_no_record_fits(index, scripted):
+    # The router sent a policy question to the records, and the tool caller found nothing.
+    llm = scripted(route("employee_data", CARRY), "", "Up to 8 days carry forward [1].")
+    [reply] = talk(HelpdeskAgent(index, llm), CARRY)
+    assert reply.outcome == "answered"
+
+
 def test_ticket_needs_a_yes(index, scripted):
     before = len(tickets("E105"))
     agent = HelpdeskAgent(index, scripted(route("create_ticket"), DRAFT))
