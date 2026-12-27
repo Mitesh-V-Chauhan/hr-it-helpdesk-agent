@@ -5,6 +5,7 @@ import operator
 import re
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Annotated, Literal, Protocol, TypedDict
@@ -196,8 +197,17 @@ class HelpdeskAgent:
         graph.add_edge("confirm_ticket", END)
         return graph.compile(checkpointer=InMemorySaver())
 
-    async def ask(self, employee_id: str, conversation: str, message: str) -> Reply:
-        """Answer one message. Conversations are kept apart per employee."""
+    async def ask(
+        self,
+        employee_id: str,
+        conversation: str,
+        message: str,
+        on_step: Callable[[str], None] = lambda step: None,
+    ) -> Reply:
+        """Answer one message. Conversations are kept apart per employee.
+
+        `on_step` hears the name of each step as it starts, so a page can show real progress.
+        """
         config = {"configurable": {"thread_id": f"{employee_id}:{conversation}"}}
         before = await self._graph.aget_state(config)
         traced = len(before.values.get("trace", []))
@@ -215,7 +225,14 @@ class HelpdeskAgent:
                 "outcome": "",
             }
         try:
-            state = await self._graph.ainvoke(step, config)
+            state = {}
+            async for mode, data in self._graph.astream(
+                step, config, stream_mode=["tasks", "values"]
+            ):
+                if mode == "values":
+                    state = {**state, **data} if "__interrupt__" in data else data
+                elif "input" in data:  # Sent when a step starts. Another follows when it ends.
+                    on_step(data["name"])
         except LLMUnavailable:
             state = await self._fail(config, NO_MODEL)
         except ToolsUnavailable:

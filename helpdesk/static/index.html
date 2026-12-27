@@ -6,75 +6,103 @@
 <title>Helpdesk</title>
 <style>
   :root {
-    --page: #fff; --ink: #1a1a1a; --quiet: #666; --rule: #d9d9d9; --link: #0a4b8c; --mark: #fff3bf;
-    --rec: #b42318;
+    --page: #fff; --ink: #1b1b1a; --quiet: #6b6a66; --soft: #f3f2ef; --rule: #e0ded9; --solid: #1b1b1a;
+    --on-solid: #fff; --link: #0a5a47; --rec: #b42318; --shadow: 0 2px 14px rgb(0 0 0 / 7%);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #161616; --ink: #e6e6e6; --quiet: #a0a0a0; --rule: #3a3a3a; --link: #8ab8e8;
-      --mark: #4a3f10; --rec: #ff8f85;
+      --page: #191918; --ink: #ecebe8; --quiet: #a3a19b; --soft: #262624; --rule: #3a3936; --solid: #ecebe8;
+      --on-solid: #191918; --link: #83cdb8; --rec: #ff8f85; --shadow: none;
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--page);
-    color: var(--ink); font: 16px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  header, main > div, form, #status { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 16px;
-    padding-top: 16px; padding-bottom: 16px; }
-  h1 { font-size: 16px; margin: 0; }
-  main { flex: 1; overflow-y: auto; border-block: 1px solid var(--rule); }
-  button, select, input { font: inherit; color: inherit; background: none; }
-  button { border: 0; padding: 0; cursor: pointer; color: var(--link); text-align: left; }
-  button:hover { text-decoration: underline; }
-  button:disabled { color: var(--quiet); cursor: default; text-decoration: none; }
-  select { border: 0; padding: 6px 0; max-width: 60vw; text-align: right; text-align-last: right; }
-  :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+    color: var(--ink); font: 16px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  button, select, textarea { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; display: block; }
 
-  #start { padding-top: 40px; padding-bottom: 40px; }
-  #start p { margin: 0 0 12px; max-width: 34em; }
-  #start li { margin: 6px 0; }
-  #start ul { list-style: none; margin: 0; padding: 0; }
+  header { display: flex; align-items: center; gap: 8px; padding: 12px 20px; }
+  h1 { font-size: 16px; font-weight: 600; margin: 0 auto 0 0; }
+  header button, header select { min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
+  header button:hover, header select:hover { background: var(--soft); }
+  header select { max-width: 52vw; cursor: pointer; field-sizing: content; }
 
-  /* One exchange: answer on the left, the text it rests on at the right. */
-  article { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 48px;
-    padding: 28px 0; border-top: 1px solid var(--rule); }
-  article:first-child { border-top: 0; }
-  h2 { grid-column: 1 / -1; font-size: 16px; font-weight: 400; color: var(--quiet); margin: 0 0 8px;
-    overflow-wrap: anywhere; }
-  .answer { font-size: 19px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+  main { flex: 1; overflow-y: auto; }
+  #log, #start, #dock { width: 100%; max-width: 768px; margin: 0 auto; padding: 0 24px; }
+  body.empty main { flex: 0 0 auto; margin-top: auto; }
+  body.empty #dock { margin-bottom: auto; padding-bottom: 12vh; }
+  #start { text-align: center; }
+  #start h2 { font-size: 30px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; margin: 0 0 24px; }
+
+  article { padding: 20px 0 12px; }
+  article:last-child { padding-bottom: 32px; }
+  .asked { width: fit-content; max-width: 80%; margin: 0 0 22px auto; padding: 10px 16px; border-radius: 18px;
+    background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .working { margin: 0; color: var(--quiet); animation: breathe 1.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .working { animation: none; } }
   .note { margin: 0 0 4px; font-weight: 600; font-size: 14px; }
-  .cite { font-size: 13px; vertical-align: super; line-height: 1; padding: 0 2px; }
-  .choices { display: flex; gap: 24px; margin-top: 14px; }
-  .choices button { min-height: 44px; font-weight: 600; }
-  aside { font-size: 14px; line-height: 1.5; }
-  aside div { padding: 2px 6px; margin: 0 -6px 14px; }
-  aside div.on { background: var(--mark); }
-  aside b { display: block; font-weight: 600; }
-  aside span { display: block; white-space: pre-line; overflow-wrap: anywhere; }
-  details { margin-top: 14px; font-size: 14px; color: var(--quiet); }
+  .answer { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+  .cite { min-width: 20px; height: 20px; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: var(--soft);
+    color: var(--link); font-size: 12px; line-height: 20px; font-weight: 600; vertical-align: 2px; }
+
+  .sources { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .sources button { padding: 6px 12px; border: 1px solid var(--rule); border-radius: 10px; font-size: 14px;
+    text-align: left; }
+  .sources button:hover, .sources button[aria-expanded=true] { background: var(--soft); }
+  .source { margin: 10px 0 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--link); font-size: 15px;
+    white-space: pre-line; overflow-wrap: anywhere; }
+
+  .ticket { border: 1px solid var(--rule); border-radius: 16px; padding: 18px 20px; }
+  .ticket p { margin: 0 0 4px; font-size: 17px; }
+  .ticket small { font-size: 14px; color: var(--quiet); }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .choices button { min-height: 42px; padding: 0 18px; border-radius: 21px; border: 1px solid var(--rule);
+    font-weight: 500; }
+  .choices button:first-child { background: var(--solid); color: var(--on-solid); border-color: var(--solid); }
+
+  .tools { display: flex; align-items: flex-start; gap: 4px 18px; flex-wrap: wrap; margin-top: 12px; font-size: 14px;
+    color: var(--quiet); }
+  .tools button:hover, summary:hover { color: var(--ink); }
   summary { cursor: pointer; }
+  details[open] { width: 100%; order: 1; }
   table { border-collapse: collapse; margin-top: 6px; }
   td { padding: 2px 16px 2px 0; vertical-align: top; overflow-wrap: anywhere; }
   td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-  form { display: flex; align-items: center; gap: 24px; padding-top: 10px; }
-  #text { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--quiet); padding: 10px 0;
-    border-radius: 0; }
-  #text:focus { outline: 0; border-color: var(--link); box-shadow: 0 1px 0 var(--link); }
-  form button { min-height: 44px; }
-  #mic.on { color: var(--rec); font-weight: 600; }
-  #status { min-height: 32px; font-size: 14px; color: var(--quiet); padding-bottom: 10px; }
-  @media (max-width: 720px) {
-    article { grid-template-columns: minmax(0, 1fr); }
-    aside { margin-top: 18px; }
-    header, main > div, form, #status { padding-left: 16px; padding-right: 16px; }
-    form { gap: 16px; }
+  #form { border: 1px solid var(--rule); border-radius: 26px; background: var(--page); box-shadow: var(--shadow);
+    padding: 8px; display: flex; align-items: flex-end; gap: 6px; }
+  #form:focus-within { border-color: var(--quiet); }
+  #text { flex: 1; min-width: 0; resize: none; max-height: 200px; padding: 8px 8px 8px 12px; line-height: 24px;
+    outline: 0; }
+  #text::placeholder { color: var(--quiet); }
+  #form button { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  #mic:hover, #cancel:hover { background: var(--soft); }
+  #send, #done { background: var(--solid); color: var(--on-solid); }
+  #send:disabled, #mic:disabled { opacity: .3; cursor: default; }
+  #recording { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; padding-left: 12px; }
+  #wave { flex: 1; min-width: 0; height: 40px; }
+  #clock { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--rec); }
+  #status { min-height: 22px; margin: 8px 0 10px; font-size: 13px; line-height: 22px; text-align: center;
+    color: var(--quiet); }
+  #examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+  #examples button { padding: 9px 16px; border: 1px solid var(--rule); border-radius: 20px; font-size: 14px; }
+  #examples button:hover { background: var(--soft); }
+  @media (max-width: 600px) {
+    #log, #start, #dock { padding: 0 14px; }
+    #start h2 { font-size: 25px; }
+    header { padding: 8px; }
   }
 </style>
 </head>
-<body>
+<body class="empty">
 <header>
   <h1>Helpdesk</h1>
+  <button id="new" hidden>New chat</button>
   <select id="who" aria-label="Signed in as">
     <option value="E102">Priya Sharma, E102</option>
     <option value="E103">Rahul Verma, E103</option>
@@ -84,27 +112,39 @@
   </select>
 </header>
 <main>
-  <div id="start">
-    <p>Ask about HR and IT policies, your leave, your equipment or your tickets. Each answer shows the text it comes from.</p>
-    <ul id="examples">
-      <li><button>How many annual leave days can I carry forward?</button></li>
-      <li><button>How many leave days does E102 have left?</button></li>
-      <li><button>My VPN keeps dropping. Please create a ticket.</button></li>
-    </ul>
-  </div>
+  <div id="start"><h2 id="hello"></h2></div>
   <div id="log" aria-live="polite"></div>
 </main>
-<form id="form">
-  <input id="text" aria-label="Your question" placeholder="Your question" autocomplete="off">
-  <button id="mic" type="button">Speak</button>
-  <button id="send">Ask</button>
-</form>
-<div id="status" role="status"></div>
+<div id="dock">
+  <form id="form">
+    <textarea id="text" rows="1" aria-label="Your question" placeholder="Ask a question"></textarea>
+    <div id="recording" hidden>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <span id="clock">0:00</span>
+      <button id="cancel" type="button" aria-label="Discard recording"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="done" type="button" aria-label="Finish recording"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+    </div>
+    <button id="mic" type="button" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="send" aria-label="Ask" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+  <p id="status" role="status"></p>
+  <div id="examples">
+    <button>How many annual leave days can I carry forward?</button>
+    <button>My laptop was stolen. What do I do?</button>
+    <button>How many leave days does E102 have left?</button>
+    <button>My VPN keeps dropping. Please create a ticket.</button>
+  </div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const notes = { blocked: "Request blocked", denied: "No access", no_answer: "Not in the policies",
-  out_of_scope: "Outside HR and IT", confirm: "Please confirm", error: "Temporary problem" };
-let token = "", conversation = "", recorder = null, player = null, spoken = false;
+  out_of_scope: "Outside HR and IT", error: "Temporary problem" };
+const steps = { check_input: "Reading your question", route: "Working out what you need",
+  find_policies: "Searching the policies", look_up_records: "Looking up the records",
+  write_answer: "Writing the answer and checking it against the sources", draft_ticket: "Drafting a ticket",
+  confirm_ticket: "Creating the ticket" };
+const hint = "Every answer is checked against its sources. Nothing is created without your yes.";
+let token = "", conversation = "", recorder = null, player = null, spoken = false, working = false;
 
 // Text is always set with textContent, because replies and transcripts are untrusted.
 function el(tag, text, cls) {
@@ -113,140 +153,229 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-function busy(text) { $("status").textContent = text; for (const id of ["send", "mic"]) $(id).disabled = !!text; }
-
-function entry(question) {
-  $("start").hidden = true;
-  const box = el("article");
-  box.append(el("h2", question));
-  $("log").append(box);
-  box.scrollIntoView({ block: "start" });
-  return box;
+function button(text, act, cls) {
+  const node = el("button", text, cls);
+  node.type = "button"; node.onclick = () => act(node);
+  return node;
 }
-
-function fill(box, reply) {
-  const main = el("div"), side = el("aside"), rows = {};
-  for (const s of reply.sources) {
-    const row = rows[s.number] = el("div");
-    row.append(el("b", `${s.number}. ${s.label}`), el("span", s.text));
-    side.append(row);
-  }
-  if (notes[reply.outcome]) main.append(el("p", notes[reply.outcome], "note"));
-  const answer = el("p", undefined, "answer");
-  for (const part of reply.text.split(/\s*(\[\d+\])/)) {
-    const number = part.match(/^\[(\d+)\]$/)?.[1];
-    if (!rows[number]) { answer.append(part); continue; }
-    const cite = el("button", number, "cite");
-    cite.setAttribute("aria-label", "Show source " + number);
-    cite.onclick = () => {
-      Object.values(rows).forEach(r => r.classList.remove("on"));
-      rows[number].classList.add("on"); rows[number].scrollIntoView({ block: "nearest" });
-    };
-    answer.append(cite);
-  }
-  main.append(answer);
-  if (reply.outcome === "confirm") {
-    const row = el("div", undefined, "choices");
-    for (const word of ["Yes, create it", "No"]) {
-      const button = el("button", word);
-      button.onclick = () => { row.remove(); ask(word); };
-      row.append(button);
-    }
-    main.append(row);
-  }
-  const steps = el("details"), table = el("table");
-  for (const t of reply.trace) {
-    const row = el("tr");
-    row.append(el("td", t.step.replaceAll("_", " ")), el("td", t.detail), el("td", t.ms + " ms"));
-    table.append(row);
-  }
-  steps.append(el("summary", "Steps taken"), table);
-  main.append(steps);
-  box.append(main, side);
-  box.scrollIntoView({ block: "start" });
+function refresh() {
+  $("text").style.height = "auto"; $("text").style.height = $("text").scrollHeight + "px";
+  $("send").disabled = working || !$("text").value.trim();
+  $("mic").disabled = working;
 }
+function setWorking(on) { working = on; document.body.toggleAttribute("data-busy", on); refresh(); }
+const bottom = () => document.querySelector("main").scrollTo({ top: 1e9, behavior: "smooth" });
+
 async function call(path, options, as = "json") {
   const response = await fetch(path, { ...options, headers: { ...options.headers, Authorization: "Bearer " + token } });
-  if (response.ok && as === "blob") return response.blob();
+  if (response.ok && as !== "json") return as === "blob" ? response.blob() : response;
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
   return body;
 }
-async function signIn() {
-  player?.pause(); spoken = false; $("text").value = "";
-  $("log").replaceChildren(); $("start").hidden = false;
-  conversation = crypto.randomUUID();
-  token = (await call("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ employee_id: $("who").value }) })).token;
-}
-async function run(label, work) {
-  busy(label);
-  let note = "";
-  try { await work(); } catch (error) { note = error.message; }
-  busy(note); $("send").disabled = $("mic").disabled = false;
-}
 const json = body => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-async function ask(text, aloud = false) {
-  player?.pause();
-  const box = entry(text);
-  let reply;
-  await run("Looking it up", async () => fill(box, reply = await call("/api/chat", json({ conversation, message: text }))));
-  // A spoken question gets a spoken answer. The written one is already on the page.
-  if (aloud && reply) await say(reply.text).catch(() => $("status").textContent = "The answer could not be read aloud.");
+
+async function newChat() {
+  if (recorder) finish(false);
+  player?.pause(); spoken = false; conversation = crypto.randomUUID();
+  $("log").replaceChildren(); $("text").value = "";
+  document.body.classList.add("empty");
+  $("start").hidden = $("examples").hidden = false; $("new").hidden = true;
+  $("hello").textContent = `Hi ${$("who").selectedOptions[0].text.split(" ")[0]}, how can I help?`;
+  $("status").textContent = hint; refresh(); $("text").focus();
 }
-async function say(text) {
-  const asked = conversation, sound = await call("/api/speak", json({ text }), "blob");
-  if (asked !== conversation || recorder) return;
-  player?.pause();
-  player = new Audio(URL.createObjectURL(sound));
-  player.onended = () => URL.revokeObjectURL(player.src);
-  await player.play();
+async function signIn() {
+  setWorking(true); newChat();
+  try { token = (await call("/api/login", json({ employee_id: $("who").value }))).token; }
+  catch (error) { $("status").textContent = error.message; }
+  setWorking(false);
 }
 
+async function ask(text, aloud = false) {
+  if (working) return;
+  player?.pause(); setWorking(true);
+  document.body.classList.remove("empty");
+  $("start").hidden = $("examples").hidden = true; $("new").hidden = false; $("status").textContent = hint;
+  // An offer belongs to the last reply only.
+  document.querySelectorAll(".choices, .pending").forEach(node => node.remove());
+  const box = el("article"), body = el("div"), progress = el("p", steps.check_input, "working");
+  body.append(progress); box.append(el("p", text, "asked"), body); $("log").append(box); bottom();
+  let reply;
+  try {
+    reply = await follow(await call("/api/chat/stream", json({ conversation, message: text }), "stream"),
+      step => progress.textContent = steps[step] || step);
+    body.replaceChildren(...show(reply));
+  } catch (error) {
+    const row = el("div", undefined, "choices");
+    row.append(button("Try again", () => { box.remove(); ask(text, aloud); }));
+    body.replaceChildren(el("p", error.message, "answer"), row);
+  }
+  setWorking(false); bottom(); $("text").focus();
+  // A spoken question gets a spoken answer. The written one is already on the page.
+  if (aloud && reply) await say(reply.text);
+}
+async function follow(response, onStep) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let buffer = ""; ;) {
+    const { done, value } = await reader.read();
+    if (done) throw new Error("The connection dropped before the answer arrived.");
+    const lines = (buffer + value).split("\n");
+    buffer = lines.pop();
+    for (const event of lines.map(line => JSON.parse(line))) {
+      if (event.reply) return event.reply;
+      onStep(event.step);
+    }
+  }
+}
+
+function show(reply) {
+  const parts = [], opened = el("p", undefined, "source"), chips = {};
+  opened.hidden = true;
+  const open = number => {
+    const again = chips[number].getAttribute("aria-expanded") === "true";
+    Object.values(chips).forEach(chip => chip.setAttribute("aria-expanded", "false"));
+    chips[number].setAttribute("aria-expanded", String(!again));
+    opened.hidden = again; opened.textContent = reply.sources.find(s => s.number === number).text;
+    if (!again) opened.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  if (reply.outcome === "confirm") return [ticket(reply)];
+  if (notes[reply.outcome]) parts.push(el("p", notes[reply.outcome], "note"));
+  const row = el("div", undefined, "sources");
+  for (const s of reply.sources) {
+    // "get_leave_balance(E102)" is for the log. An employee reads "leave balance (E102)".
+    const label = s.label.replace(/, (?:get_|list_)?(\w+)\((.*)\)$/, (_, tool, who) =>
+      `, ${tool.replaceAll("_", " ")}${who && ` (${who})`}`);
+    chips[s.number] = button(`${s.number}  ${label}`, () => open(s.number));
+    chips[s.number].setAttribute("aria-expanded", "false");
+    row.append(chips[s.number]);
+  }
+  const answer = el("p", undefined, "answer");
+  for (const part of reply.text.split(/\s*(\[\d+\])/)) {
+    const number = Number(part.match(/^\[(\d+)\]$/)?.[1]);
+    if (!chips[number]) { answer.append(part); continue; }
+    const cite = button(number, () => open(number), "cite");
+    cite.setAttribute("aria-label", "Show source " + number);
+    answer.append(cite);
+  }
+  parts.push(answer);
+  if (reply.sources.length) parts.push(row, opened);
+  if (reply.outcome === "no_answer") {
+    const offer = el("div", undefined, "choices");
+    offer.append(button("Create a ticket", () => ask("Yes please")));
+    parts.push(offer);
+  }
+  parts.push(tools(reply));
+  return parts;
+}
+function ticket(reply) {
+  const card = el("div", undefined, "ticket"), row = el("div", undefined, "choices"), { category, priority, summary } = reply.draft;
+  row.append(button("Create ticket", () => ask("Yes, create it")), button("Cancel", () => ask("No")));
+  const facts = el("small", `${category} ticket, ${priority} priority.`);
+  facts.append(el("span", " Not created yet.", "pending"));
+  card.append(el("p", summary), facts, row);
+  return card;
+}
+function tools(reply) {
+  const row = el("div", undefined, "tools"), details = el("details"), table = el("table");
+  const plain = reply.text.replace(/\s*\[\d+\]/g, "");
+  for (const t of reply.trace) {
+    const line = el("tr");
+    line.append(el("td", t.step.replaceAll("_", " ")), el("td", t.detail), el("td", t.ms + " ms"));
+    table.append(line);
+  }
+  details.append(el("summary", "How this was answered"), table);
+  row.append(button("Copy", async node => {
+    await navigator.clipboard.writeText(plain);
+    node.textContent = "Copied"; setTimeout(() => node.textContent = "Copy", 1500);
+  }), button("Read aloud", () => say(reply.text)), details);
+  return row;
+}
+async function say(text) {
+  const asked = conversation;
+  try {
+    const sound = await call("/api/speak", json({ text }), "blob");
+    if (asked !== conversation || recorder) return;
+    player?.pause();
+    player = new Audio(URL.createObjectURL(sound));
+    player.onended = () => URL.revokeObjectURL(player.src);
+    await player.play();
+  } catch { $("status").textContent = "The answer could not be read aloud."; }
+}
+
+let keep = false;
+function finish(use) { keep = use; recorder?.stop(); }
 async function record() {
-  if (recorder) return recorder.stop();
   player?.pause();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch { $("status").textContent = "The browser has no microphone access. Allow it in the address bar."; return; }
-  const parts = [];
+  const parts = [], sound = new AudioContext(), meter = sound.createAnalyser(), started = Date.now();
+  sound.createMediaStreamSource(stream).connect(meter);
   recorder = new MediaRecorder(stream);
   recorder.ondataavailable = e => parts.push(e.data);
   recorder.onstop = () => {
-    stream.getTracks().forEach(t => t.stop());
     const type = recorder.mimeType; recorder = null;
-    $("mic").classList.remove("on"); $("mic").textContent = "Speak";
-    const form = new FormData();
-    form.append("audio", new Blob(parts, { type }), "speech");
-    // Speech is easy to mishear, so the words wait in the box until the person sends them.
-    run("Writing down what you said", async () => {
-      const { text } = await call("/api/transcribe", { method: "POST", body: form });
-      if (!text) throw new Error("Nothing was heard. Please try again.");
-      $("text").value = [$("text").value.trim(), text].filter(Boolean).join(" ");
-      spoken = true;
-    }).then(() => {
-      if (spoken && !$("status").textContent) $("status").textContent = "Check the text, then press Ask.";
-      $("text").focus();
-    });
+    stream.getTracks().forEach(t => t.stop()); sound.close(); recording(false);
+    if (keep) write(new Blob(parts, { type })); else $("status").textContent = hint;
   };
-  recorder.start();
-  $("mic").classList.add("on"); $("mic").textContent = "Stop";
-  $("status").textContent = "Recording";
+  recorder.start(); recording(true); draw(meter, started);
+  $("status").textContent = "Listening. Press the tick when you are done.";
+}
+function recording(on) {
+  $("recording").hidden = !on;
+  $("text").hidden = $("mic").hidden = $("send").hidden = on;
+}
+function draw(meter, started) {
+  const canvas = $("wave"), pen = canvas.getContext("2d"), samples = new Uint8Array(meter.fftSize), levels = [];
+  const scale = devicePixelRatio;
+  canvas.width = canvas.clientWidth * scale; canvas.height = canvas.clientHeight * scale;
+  pen.fillStyle = getComputedStyle(canvas).color;
+  const timer = setInterval(() => {
+    if (!recorder) return clearInterval(timer);
+    meter.getByteTimeDomainData(samples);
+    levels.push(Math.max(...samples.map(v => Math.abs(v - 128))) / 128);
+    const step = 5 * scale, height = canvas.height;
+    pen.clearRect(0, 0, canvas.width, height);
+    levels.slice(-Math.floor(canvas.width / step)).reverse().forEach((level, i) => {
+      const bar = Math.max(2 * scale, Math.min(1, level * 1.6) * height);
+      pen.fillRect(canvas.width - (i + 1) * step, (height - bar) / 2, 2.5 * scale, bar);
+    });
+    const seconds = Math.floor((Date.now() - started) / 1000);
+    $("clock").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  }, 60);
+}
+// Speech is easy to mishear, so the words wait in the box until the person sends them.
+async function write(blob) {
+  const form = new FormData(); form.append("audio", blob, "speech");
+  setWorking(true); $("status").textContent = "Writing down what you said";
+  try {
+    const { text } = await call("/api/transcribe", { method: "POST", body: form });
+    if (!text) throw new Error("Nothing was heard. Please try again.");
+    $("text").value = [$("text").value.trim(), text].filter(Boolean).join(" ");
+    spoken = true; $("status").textContent = "Check the words, then press Enter to ask.";
+  } catch (error) { $("status").textContent = error.message; }
+  setWorking(false); $("text").focus();
 }
 
 $("form").onsubmit = e => {
   e.preventDefault();
-  const text = $("text").value.trim();
-  if (!text || $("send").disabled) return;
-  const aloud = spoken;
+  const text = $("text").value.trim(), aloud = spoken;
+  if (!text || working || recorder) return;
   $("text").value = ""; spoken = false;
   ask(text, aloud);
 };
-$("text").oninput = () => { if (!$("text").value) spoken = false; };
+$("text").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); }
+};
+$("text").oninput = () => { if (!$("text").value) spoken = false; refresh(); };
 $("mic").onclick = record;
+$("done").onclick = () => finish(true);
+$("cancel").onclick = () => finish(false);
+document.onkeydown = e => { if (e.key === "Escape" && recorder) finish(false); };
 $("examples").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
-$("who").onchange = () => run("Signing in", signIn);
-run("Signing in", signIn);
+$("new").onclick = () => { if (!working) newChat(); };
+$("who").onchange = signIn;
+signIn();
 </script>
 </body>
 </html>

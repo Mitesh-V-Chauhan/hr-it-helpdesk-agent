@@ -1,5 +1,7 @@
 """HTTP rules, and real speech in both directions through the same agent."""
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -45,6 +47,20 @@ def test_chat_needs_a_web_token(client, token):
     body = {"conversation": CONVERSATION, "message": "hello"}
     headers = {"Authorization": f"Bearer {token}"}
     assert client.post("/api/chat", json=body, headers=headers).status_code == 401
+
+
+def test_steps_are_sent_before_the_answer(client, scripted, index):
+    replies = [
+        {"kind": "policy", "search_query": "How many annual leave days carry forward?"},
+        "Up to 8 unused days carry forward [1].",
+    ]
+    app.state.agent = HelpdeskAgent(index, scripted(*replies))
+    body = {"conversation": CONVERSATION, "message": "How many leave days carry forward?"}
+    assert client.post("/api/chat/stream", json=body).status_code == 401
+    response = client.post("/api/chat/stream", json=body, headers=sign_in(client))
+    *steps, last = [json.loads(line) for line in response.text.splitlines()]
+    assert [s["step"] for s in steps] == ["check_input", "route", "find_policies", "write_answer"]
+    assert last["reply"]["outcome"] == "answered"
 
 
 def test_demo_login_can_be_turned_off(client, monkeypatch):

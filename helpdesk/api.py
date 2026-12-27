@@ -1,5 +1,7 @@
 """Web API. A spoken question becomes text first, so every question goes through /api/chat."""
 
+import asyncio
+import json
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -7,7 +9,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import tokens
@@ -75,6 +77,35 @@ def login(body: Login) -> dict:
 @app.post("/api/chat")
 async def chat(body: Message, employee: Employee, request: Request) -> dict:
     return asdict(await request.app.state.agent.ask(employee, body.conversation, body.message))
+
+
+@app.post("/api/chat/stream")
+async def chat_stream(body: Message, employee: Employee, request: Request) -> StreamingResponse:
+    """The same as /api/chat, but first sends the name of each step as it starts.
+
+    The answer comes whole, because it is checked against its sources before anyone sees it.
+    """
+    events: asyncio.Queue[dict | None] = asyncio.Queue()
+
+    async def work() -> None:
+        try:
+            reply = await request.app.state.agent.ask(
+                employee,
+                body.conversation,
+                body.message,
+                on_step=lambda step: events.put_nowait({"step": step}),
+            )
+            events.put_nowait({"reply": asdict(reply)})
+        finally:
+            events.put_nowait(None)
+
+    async def lines():
+        task = asyncio.create_task(work())
+        while (event := await events.get()) is not None:
+            yield json.dumps(event) + "\n"
+        await task
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 
 @app.post("/api/transcribe")
