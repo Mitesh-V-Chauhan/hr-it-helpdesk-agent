@@ -227,7 +227,7 @@ class HelpdeskAgent:
         return Reply(
             text=text,
             outcome="confirm" if waiting else state["outcome"],
-            sources=state.get("sources", []),
+            sources=[{**s, "text": redact_pii(s["text"])[0]} for s in state.get("sources", [])],
             draft=state.get("draft") if waiting else None,
             redacted=redacted,
             trace=state.get("trace", [])[traced:],

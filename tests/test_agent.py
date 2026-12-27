@@ -187,6 +187,15 @@ def test_personal_data_is_removed_from_replies_and_history(index, scripted):
     assert "priya.sharma" not in str(llm.prompts[-1])
 
 
+def test_personal_data_is_removed_from_displayed_sources(index, scripted):
+    ticket = {"category": "IT", "priority": "low", "summary": "Call me on 98765 43210"}
+    asyncio.run(call_tool("E101", "create_ticket", {**ticket, "request_key": "phone-ticket"}))
+    llm = scripted(route("employee_data"), ("list_my_tickets", "{}"), "", "It is open [1].")
+    [reply] = talk(HelpdeskAgent(index, llm), "Status of my tickets?", who="E101")
+    assert "[PHONE REDACTED]" in reply.sources[0]["text"]
+    assert "43210" not in str(reply)
+
+
 def test_model_failure_is_explained_and_the_next_question_works(index, scripted):
     llm = scripted(LLMUnavailable("down"), route("greeting"))
     failed, recovered = talk(HelpdeskAgent(index, llm), "What is the leave policy?", "hello")
