@@ -91,6 +91,7 @@ def test_bad_recordings(client, voice):
         ("leave for E one oh two?", "leave for E102?"),
         ("E 102 has", "E102 has"),
         ("employee E-1-0-2.", "employee E102"),
+        ("What is E one oh four's leave?", "What is E104's leave?"),
         ("E103 and e one zero five", "E103 and E105"),
         ("The 102 people", "The 102 people"),
         ("three to five days", "three to five days"),

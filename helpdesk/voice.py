@@ -40,7 +40,7 @@ def fix_spoken_ids(text: str) -> str:
         parts = re.findall(r"\d|[a-z]+", match[1].lower())
         return "E" + "".join(_DIGITS.get(p, p) for p in parts) + " "
 
-    return re.sub(r" +([?.!,]|$)", r"\1", _SPOKEN_ID.sub(join, text)).strip()
+    return re.sub(r" +([?.!,'’]|$)", r"\1", _SPOKEN_ID.sub(join, text)).strip()
 
 
 def for_speech(text: str) -> str:

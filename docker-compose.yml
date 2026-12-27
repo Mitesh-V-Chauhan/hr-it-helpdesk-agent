@@ -1,5 +1,5 @@
 # docker compose up --build, then open http://localhost:8000
-# The first start downloads about 1.4 GB of models into named volumes.
+# The first start downloads about 1.6 GB of models into named volumes.
 x-app: &app
   build: .
   image: helpdesk-agent
@@ -43,7 +43,7 @@ services:
 
   llm:
     image: ghcr.io/ggml-org/llama.cpp:server
-    command: -hf unsloth/Qwen3-1.7B-GGUF:Q4_0 --host 0.0.0.0 --port 8080 -c 8192 --jinja --reasoning-budget 0
+    command: -hf unsloth/Qwen3.5-2B-GGUF:Q4_0 --no-mmproj --host 0.0.0.0 --port 8080 -c 8192 --reasoning off
     volumes: ["llm-models:/root/.cache"]
 
   web:
@@ -54,7 +54,7 @@ services:
       QDRANT_URL: http://qdrant:6333
       LLM_BASE_URL: ${COMPOSE_LLM_BASE_URL:-http://llm:8080/v1}
       LLM_API_KEY: ${LLM_API_KEY:-not-needed}
-      LLM_MODEL: ${LLM_MODEL:-qwen3-1.7b}
+      LLM_MODEL: ${LLM_MODEL:-qwen3.5-2b}
       WHISPER_MODEL: ${WHISPER_MODEL:-base.en}
       TTS_VOICE: ${TTS_VOICE:-af_heart}
     ports: ["127.0.0.1:8000:8000"]

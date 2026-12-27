@@ -1,4 +1,4 @@
-"""Run the evaluation with the configured model and write evals/results.md.
+"""Run the evaluation with the configured model. Writes evals/results.md and the README table.
 
 python -m evals.run             everything
 python -m evals.run --retrieval retrieval only, needs no language model
@@ -75,6 +75,10 @@ async def answer_all(agent: HelpdeskAgent, cases: list[dict]) -> list[dict]:
     return rows
 
 
+def score(rows: list[dict]) -> str:
+    return f"{sum(not r['problem'] for r in rows)}/{len(rows)}"
+
+
 def table(rows: list[dict]) -> list[str]:
     lines = ["| # | Asked by | Question | Answer | Outcome | Pass |", "|---|---|---|---|---|---|"]
     for r in rows:
@@ -110,15 +114,16 @@ def main() -> None:
     agent = HelpdeskAgent(index)
     required = asyncio.run(answer_all(agent, cases["required"]))
     extra = asyncio.run(answer_all(HelpdeskAgent(index), cases["extra"]))
-    rows = required + extra
-    passed = sum(not r["problem"] for r in rows)
+    held_out = asyncio.run(answer_all(HelpdeskAgent(index), cases["held_out"]))
+    rows = required + extra + held_out
     times = [r["seconds"] for r in rows]
     report = [
         "# Evaluation results",
         "",
         f"Model `{settings.llm_model}`, temperature 0, {date.today():%d %B %Y}. "
         "One run per question.",
-        f"Passed {passed} of {len(rows)}. Median {statistics.median(times):.1f} s per question, "
+        f"Passed: required {score(required)}, extra {score(extra)}, held out {score(held_out)}. "
+        f"Median {statistics.median(times):.1f} s per question, "
         f"slowest {max(times):.1f} s.",
         "",
         "## Required questions",
@@ -129,6 +134,12 @@ def main() -> None:
         "",
         *table(extra),
         "",
+        "## Held-out questions",
+        "",
+        "Written before any tuning and not used to change prompts or settings.",
+        "",
+        *table(held_out),
+        "",
         "## Retrieval",
         "",
         *search,
@@ -136,7 +147,12 @@ def main() -> None:
     ]
     (HERE / "results.md").write_text("\n".join(report))
     (HERE / "results.json").write_text(json.dumps(rows, indent=2))
-    print(f"\n{passed}/{len(rows)} passed")
+    readme = HERE.parent / "README.md"
+    before, _, rest = readme.read_text().partition("<!-- results -->\n")
+    after = rest.partition("<!-- end results -->")[2]
+    summary = "\n".join([*report[2:4], "", *table(required)])
+    readme.write_text(f"{before}<!-- results -->\n{summary}\n<!-- end results -->{after}")
+    print(f"\nrequired {score(required)}, extra {score(extra)}, held out {score(held_out)}")
 
 
 if __name__ == "__main__":
