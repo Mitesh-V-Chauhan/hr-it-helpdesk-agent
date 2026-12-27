@@ -1,0 +1,66 @@
+# docker compose up --build, then open http://localhost:8000
+# The first start downloads about 1.4 GB of models into named volumes.
+x-app: &app
+  build: .
+  image: helpdesk-agent
+  environment: &env
+    AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+    DEMO_LOGIN: ${DEMO_LOGIN:-false}
+    MCP_DATABASE_URL: postgresql://helpdesk_mcp:${MCP_DB_PASSWORD:-change-me}@postgres:5432/helpdesk
+    MCP_URL: http://mcp:9000/mcp
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  setup-db:
+    <<: *app
+    command: python -m helpdesk.setup_db
+    environment:
+      <<: *env
+      DATABASE_ADMIN_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/postgres
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  # Only this service can reach employee data, and it has no admin credentials.
+  mcp:
+    <<: *app
+    command: python -m helpdesk.mcp_server
+    environment:
+      <<: *env
+      MCP_HOST: 0.0.0.0
+    depends_on:
+      setup-db: {condition: service_completed_successfully}
+
+  qdrant:
+    image: qdrant/qdrant:latest
+
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: -hf unsloth/Qwen3-1.7B-GGUF:Q4_0 --host 0.0.0.0 --port 8080 -c 8192 --jinja --reasoning-budget 0
+    volumes: ["llm-models:/root/.cache"]
+
+  web:
+    <<: *app
+    command: uvicorn helpdesk.api:app --host 0.0.0.0 --port 8000
+    environment:
+      <<: *env
+      QDRANT_URL: http://qdrant:6333
+      LLM_BASE_URL: ${COMPOSE_LLM_BASE_URL:-http://llm:8080/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-not-needed}
+      LLM_MODEL: ${LLM_MODEL:-qwen3-1.7b}
+      WHISPER_MODEL: ${WHISPER_MODEL:-base.en}
+      TTS_VOICE: ${TTS_VOICE:-af_heart}
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["speech-models:/app/.data/models"]
+    depends_on: [mcp, qdrant, llm]
+
+volumes:
+  llm-models:
+  speech-models:
