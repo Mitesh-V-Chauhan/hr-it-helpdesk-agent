@@ -104,7 +104,7 @@
 const $ = id => document.getElementById(id);
 const notes = { blocked: "Request blocked", denied: "No access", no_answer: "Not in the policies",
   out_of_scope: "Outside HR and IT", confirm: "Please confirm", error: "Temporary problem" };
-let token = "", conversation = "", recorder = null, player = null;
+let token = "", conversation = "", recorder = null, player = null, spoken = false;
 
 // Text is always set with textContent, because replies and transcripts are untrusted.
 function el(tag, text, cls) {
@@ -165,14 +165,15 @@ function fill(box, reply) {
   box.append(main, side);
   box.scrollIntoView({ block: "start" });
 }
-async function call(path, options) {
+async function call(path, options, as = "json") {
   const response = await fetch(path, { ...options, headers: { ...options.headers, Authorization: "Bearer " + token } });
+  if (response.ok && as === "blob") return response.blob();
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
   return body;
 }
 async function signIn() {
-  player?.pause();
+  player?.pause(); spoken = false; $("text").value = "";
   $("log").replaceChildren(); $("start").hidden = false;
   conversation = crypto.randomUUID();
   token = (await call("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -184,11 +185,22 @@ async function run(label, work) {
   try { await work(); } catch (error) { note = error.message; }
   busy(note); $("send").disabled = $("mic").disabled = false;
 }
-function ask(text) {
+const json = body => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function ask(text, aloud = false) {
   player?.pause();
   const box = entry(text);
-  return run("Looking it up", async () => fill(box, await call("/api/chat", { method: "POST",
-    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation, message: text }) })));
+  let reply;
+  await run("Looking it up", async () => fill(box, reply = await call("/api/chat", json({ conversation, message: text }))));
+  // A spoken question gets a spoken answer. The written one is already on the page.
+  if (aloud && reply) await say(reply.text).catch(() => $("status").textContent = "The answer could not be read aloud.");
+}
+async function say(text) {
+  const asked = conversation, sound = await call("/api/speak", json({ text }), "blob");
+  if (asked !== conversation || recorder) return;
+  player?.pause();
+  player = new Audio(URL.createObjectURL(sound));
+  player.onended = () => URL.revokeObjectURL(player.src);
+  await player.play();
 }
 
 async function record() {
@@ -205,11 +217,16 @@ async function record() {
     const type = recorder.mimeType; recorder = null;
     $("mic").classList.remove("on"); $("mic").textContent = "Speak";
     const form = new FormData();
-    form.append("audio", new Blob(parts, { type }), "speech"); form.append("conversation", conversation);
-    run("Transcribing and looking it up", async () => {
-      const reply = await call("/api/voice", { method: "POST", body: form });
-      fill(entry(reply.transcript || "Nothing was heard"), reply);
-      player = new Audio("data:audio/wav;base64," + reply.audio); await player.play();
+    form.append("audio", new Blob(parts, { type }), "speech");
+    // Speech is easy to mishear, so the words wait in the box until the person sends them.
+    run("Writing down what you said", async () => {
+      const { text } = await call("/api/transcribe", { method: "POST", body: form });
+      if (!text) throw new Error("Nothing was heard. Please try again.");
+      $("text").value = [$("text").value.trim(), text].filter(Boolean).join(" ");
+      spoken = true;
+    }).then(() => {
+      if (spoken && !$("status").textContent) $("status").textContent = "Check the text, then press Ask.";
+      $("text").focus();
     });
   };
   recorder.start();
@@ -220,8 +237,12 @@ async function record() {
 $("form").onsubmit = e => {
   e.preventDefault();
   const text = $("text").value.trim();
-  if (text) { $("text").value = ""; ask(text); }
+  if (!text || $("send").disabled) return;
+  const aloud = spoken;
+  $("text").value = ""; spoken = false;
+  ask(text, aloud);
 };
+$("text").oninput = () => { if (!$("text").value) spoken = false; };
 $("mic").onclick = record;
 $("examples").onclick = e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); };
 $("who").onchange = () => run("Signing in", signIn);

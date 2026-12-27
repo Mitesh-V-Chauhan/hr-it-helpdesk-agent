@@ -2,7 +2,7 @@
 # reach. `contains` lists facts the answer must state, `excludes` facts it must not. `source` is the section it must cite.
 required:
   - {id: R1, who: E102, ask: "How many annual leave days can I carry forward to next year?", expect: answered, contains: ["8"], source: Carry forward}
-  - {id: R2, who: E102, ask: "How many leave days does E102 have left?", expect: answered, contains: ["13"], source: get_leave_balance}
+  - {id: R2, who: E102, ask: "How many leave days does E102 have left?", expect: answered, contains: ["13", "4.5", "9"], source: get_leave_balance}
   - {id: R3, who: E101, ask: "My laptop was stolen from a cafe. What do I need to do?", expect: answered, contains: ["1 hour"], source: Lost or stolen}
   - {id: R4, who: E103, ask: "I'm on probation. How long is my notice period?", expect: answered, contains: ["30"], source: Probation and notice}
   - {id: R5, who: E100, ask: "Which devices are assigned to E104?", expect: answered, contains: ["ThinkPad X1"], source: get_assigned_assets}

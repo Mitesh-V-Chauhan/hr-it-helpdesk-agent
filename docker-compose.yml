@@ -60,6 +60,8 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     volumes: ["speech-models:/app/.data/models"]
     depends_on: [mcp, qdrant, llm]
+    # Qdrant may still be starting when the app indexes the policies.
+    restart: on-failure
 
 volumes:
   llm-models:

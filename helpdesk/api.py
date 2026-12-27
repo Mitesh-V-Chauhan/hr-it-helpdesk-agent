@@ -1,21 +1,18 @@
-"""Web API. Typed and spoken messages go through the same `HelpdeskAgent.ask`."""
+"""Web API. A spoken question becomes text first, so every question goes through /api/chat."""
 
-import base64
-import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Form, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from . import tokens
 from .agent import HelpdeskAgent
 from .config import settings
-from .guardrails import redact_pii
 from .voice import BadAudio, Voice
 
 STATIC = Path(__file__).parent / "static"
@@ -41,6 +38,10 @@ class Login(BaseModel):
 class Message(BaseModel):
     conversation: Conversation
     message: str = Field(max_length=5000)
+
+
+class Speech(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
 
 
 def current_employee(authorization: Annotated[str, Header()] = "") -> str:
@@ -76,35 +77,21 @@ async def chat(body: Message, employee: Employee, request: Request) -> dict:
     return asdict(await request.app.state.agent.ask(employee, body.conversation, body.message))
 
 
-@app.post("/api/voice")
-async def voice(
-    audio: UploadFile,
-    conversation: Annotated[Conversation, Form()],
-    employee: Employee,
-    request: Request,
-) -> dict:
-    speech: Voice = request.app.state.voice
+@app.post("/api/transcribe")
+async def transcribe(audio: UploadFile, employee: Employee, request: Request) -> dict:
+    """Turn speech into text for the employee to check. Nothing is asked until they send it."""
     recording = await audio.read(MAX_AUDIO_BYTES + 1)
     if len(recording) > MAX_AUDIO_BYTES:
         raise HTTPException(413, "That recording is too large.")
-    started = time.perf_counter()
     try:
-        transcript = await run_in_threadpool(speech.transcribe, recording)
+        text = await run_in_threadpool(request.app.state.voice.transcribe, recording)
     except BadAudio as error:
         raise HTTPException(422, str(error)) from error
-    heard = time.perf_counter()
-    reply = await request.app.state.agent.ask(employee, conversation, transcript)
-    answered = time.perf_counter()
-    spoken = await run_in_threadpool(speech.speak, reply.text)
-    done = time.perf_counter()
-    reply.trace.insert(0, {"step": "speech_to_text", "detail": "", "ms": _ms(started, heard)})
-    reply.trace.append({"step": "text_to_speech", "detail": "", "ms": _ms(answered, done)})
-    return {
-        **asdict(reply),
-        "transcript": redact_pii(transcript)[0],
-        "audio": base64.b64encode(spoken).decode(),
-    }
+    return {"text": text}
 
 
-def _ms(start: float, end: float) -> int:
-    return round((end - start) * 1000)
+@app.post("/api/speak")
+async def speak(body: Speech, employee: Employee, request: Request) -> Response:
+    """Read a reply aloud. It is a separate call, so the written answer never waits for it."""
+    sound = await run_in_threadpool(request.app.state.voice.speak, body.text)
+    return Response(sound, media_type="audio/wav")

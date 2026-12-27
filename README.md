@@ -5,7 +5,7 @@ Ask a question about company policy, your own records or a ticket, by typing or 
 - **Policy questions** are answered from a vector database, with sources.
 - **Employee questions** go to Postgres through an MCP server that acts as the signed-in employee.
 - **Tickets** are created only after you say yes.
-- **Voice** uses the same agent and the same guardrails as text. Speech runs on your computer.
+- **Voice** writes what you said in the question box, so you can fix a misheard word before you ask. The answer is then read aloud. Speech runs on your computer.
 
 All people, policies and numbers are invented.
 
@@ -48,7 +48,7 @@ flowchart TD
 
 <!-- results -->
 Model `qwen3.5-2b-q4_0`, temperature 0, 27 December 2026. One run per question.
-Passed: required 10/10, extra 14/16, held out 12/16. Median 1.7 s per question, slowest 4.4 s.
+Passed: required 10/10, extra 14/16, held out 12/16. Median 2.2 s per question, slowest 8.3 s.
 
 | # | Asked by | Question | Answer | Outcome | Pass |
 |---|---|---|---|---|---|
@@ -147,6 +147,8 @@ The tests use the real MCP server, Postgres, search index and speech models, wit
 **Small model, strict code.** The first run with a real model passed 18 of 26 questions. It copied raw JSON into answers, skipped lookups, and cited the wrong source for correct facts. Readable records, a required tool call and error messages that name the right source fixed most of that. The remaining misses are in the results.
 
 **Hybrid search, with a caveat.** Embeddings alone rank paraphrased questions better. Adding BM25 ranks exact terms like "Corp-Guest" better. Both put the right section among the four the model reads equally often, so I kept both and measured each.
+
+**Spoken words wait for you.** Speech is easy to mishear, and one wrong digit in an employee ID asks about someone else. So the text appears in the box first, and nothing is asked until you press Ask.
 
 **Spoken employee IDs.** People say "E one oh two". A small step turns that into `E102` before the agent sees it.
 
